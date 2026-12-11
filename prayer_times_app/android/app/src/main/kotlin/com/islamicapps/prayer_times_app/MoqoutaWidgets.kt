@@ -96,6 +96,18 @@ object MoqoutaWidgets {
         return "%02d:%02d:%02d".format(hours, minutes, seconds)
     }
 
+    private fun iconFor(name: String?): Int {
+        return when (name) {
+            "الفجر" -> R.drawable.ic_widget_fajr
+            "الشروق" -> R.drawable.ic_widget_sunrise
+            "الظهر" -> R.drawable.ic_widget_dhuhr
+            "العصر" -> R.drawable.ic_widget_asr
+            "المغرب" -> R.drawable.ic_widget_maghrib
+            "العشاء" -> R.drawable.ic_widget_isha
+            else -> R.drawable.ic_widget_dhuhr
+        }
+    }
+
     private fun openIntent(context: Context): PendingIntent {
         val intent = Intent(context, MainActivity::class.java)
         return PendingIntent.getActivity(
@@ -115,10 +127,12 @@ object MoqoutaWidgets {
         views.setTextViewText(R.id.widget_city, city)
         views.setTextViewText(R.id.widget_hijri, prefs.getString("hijri", "") ?: "")
         if (next == null) {
+            views.setImageViewResource(R.id.widget_next_icon, R.drawable.ic_widget_dhuhr)
             views.setTextViewText(R.id.widget_next_name, "موقوتا")
             views.setTextViewText(R.id.widget_next_time, "افتح التطبيق")
             views.setTextViewText(R.id.widget_countdown, "--:--:--")
         } else {
+            views.setImageViewResource(R.id.widget_next_icon, iconFor(next.name))
             views.setTextViewText(R.id.widget_next_name, next.name)
             views.setTextViewText(R.id.widget_next_time, next.display)
             views.setTextViewText(R.id.widget_countdown, countdown(next.at))
@@ -139,8 +153,10 @@ object MoqoutaWidgets {
         )
         val nameIds = intArrayOf(R.id.w_name_0, R.id.w_name_1, R.id.w_name_2, R.id.w_name_3, R.id.w_name_4, R.id.w_name_5)
         val timeIds = intArrayOf(R.id.w_time_0, R.id.w_time_1, R.id.w_time_2, R.id.w_time_3, R.id.w_time_4, R.id.w_time_5)
+        val iconIds = intArrayOf(R.id.w_icon_0, R.id.w_icon_1, R.id.w_icon_2, R.id.w_icon_3, R.id.w_icon_4, R.id.w_icon_5)
         for (i in 0 until 6) {
             val row = today.getOrNull(i)
+            views.setImageViewResource(iconIds[i], iconFor(row?.name))
             views.setTextViewText(nameIds[i], row?.name ?: "")
             views.setTextViewText(timeIds[i], row?.display ?: "")
         }

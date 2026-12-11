@@ -75,5 +75,5 @@ const arabicWeekdays = [
 
 String formatGregorian(DateTime date) {
   final weekday = arabicWeekdays[date.weekday - 1];
-  return '$weekday · ${date.day} ${gregorianMonths[date.month - 1]} ${date.year}';
+  return '$weekday، ${date.day} ${gregorianMonths[date.month - 1]} ${date.year}';
 }

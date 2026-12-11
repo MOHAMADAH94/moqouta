@@ -32,35 +32,48 @@ class _MainScreenState extends State<MainScreen> {
     return PatternBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        body: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(8, 6, 12, 0),
-                child: Row(
+        body: Column(
+          children: [
+            ColoredBox(
+              color: colors.background,
+              child: SafeArea(
+                bottom: false,
+                child: Column(
                   children: [
-                    StarBadge(glyph: tab.glyph, size: 46),
-                    const SizedBox(width: 8),
-                    Text(tab.title, style: TextStyle(color: colors.text, fontSize: 22, fontWeight: FontWeight.w800)),
-                    const Spacer(),
-                    IconButton(
-                      onPressed: () {
-                        Navigator.push(context, MaterialPageRoute(builder: (_) => const AboutScreen()));
-                      },
-                      icon: Icon(Icons.info_outline, color: colors.gold),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 6, 12, 0),
+                      child: Row(
+                        children: [
+                          StarBadge(glyph: tab.glyph, size: 46),
+                          const SizedBox(width: 8),
+                          Text(tab.title, style: TextStyle(color: colors.text, fontSize: 22, fontWeight: FontWeight.w800)),
+                          const Spacer(),
+                          IconButton(
+                            onPressed: () {
+                              Navigator.push(context, MaterialPageRoute(builder: (_) => const AboutScreen()));
+                            },
+                            icon: Icon(Icons.info_outline, color: colors.gold),
+                          ),
+                          IconButton(
+                            onPressed: () {
+                              Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen()));
+                            },
+                            icon: Icon(Icons.settings_outlined, color: colors.gold),
+                          ),
+                        ],
+                      ),
                     ),
-                    IconButton(
-                      onPressed: () {
-                        Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen()));
-                      },
-                      icon: Icon(Icons.settings_outlined, color: colors.gold),
+                    const Padding(
+                      padding: EdgeInsets.only(top: 2, bottom: 8),
+                      child: Center(
+                        child: SizedBox(width: 148, child: GoldDivider(starSize: 8, gap: 8)),
+                      ),
                     ),
                   ],
                 ),
               ),
-              const MiniStar(size: 8),
-              const SizedBox(height: 4),
-              Expanded(
+            ),
+            Expanded(
                 child: IndexedStack(
                   index: _index,
                   children: const [
@@ -73,10 +86,10 @@ class _MainScreenState extends State<MainScreen> {
               ),
             ],
           ),
-        ),
         bottomNavigationBar: Container(
           decoration: BoxDecoration(
             color: colors.card,
+            border: const Border(top: BorderSide(color: kCardGreen, width: 1)),
           ),
           child: SafeArea(
             top: false,

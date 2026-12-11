@@ -98,20 +98,6 @@ class _LocationTabState extends State<LocationTab> {
           textAlign: TextAlign.center,
           style: TextStyle(color: colors.muted, fontSize: 12),
         ),
-        const SizedBox(height: 12),
-        GoldCard(
-          child: Column(
-            children: [
-              Text(
-                '﴿ إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا ﴾',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: colors.text, fontSize: 16, height: 1.7, fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 6),
-              Text('سورة النساء - 103', style: TextStyle(color: colors.gold, fontSize: 12)),
-            ],
-          ),
-        ),
       ],
     );
   }
@@ -169,7 +155,7 @@ class _HeroCard extends StatelessWidget {
                 ),
               ),
             ),
-            const Positioned.fill(child: CustomPaint(painter: GeometryPatternPainter(color: Color(0x33D4AF37)))),
+            const Positioned.fill(child: IslamicPattern(strength: 0.18, tileWidth: 200)),
             const Positioned(left: 0, right: 0, bottom: 0, height: 110, child: IgnorePointer(child: CustomPaint(painter: _MosquePainter()))),
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 34, 18, 18),
@@ -206,8 +192,17 @@ class _HeroCard extends StatelessWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text('متبق', style: TextStyle(color: colors.muted, fontSize: 12)),
-                        Text(countdown, style: TextStyle(color: colors.gold, fontSize: 15, fontWeight: FontWeight.w800)),
+                        Text('متبقي', style: TextStyle(color: colors.muted, fontSize: 12)),
+                        SizedBox(
+                          width: 76,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              countdown,
+                              style: TextStyle(color: colors.gold, fontSize: 14, fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -220,7 +215,7 @@ class _HeroCard extends StatelessWidget {
                   children: [
                     Text('الصلاة القادمة', style: TextStyle(color: colors.muted, fontSize: 13)),
                     Text(prayerName, style: TextStyle(color: colors.text, fontSize: 36, fontWeight: FontWeight.w800, height: 1.1)),
-                    Text(prayerTime, style: TextStyle(color: colors.text, fontSize: 20, fontWeight: FontWeight.w700)),
+                    Text(prayerTime, style: TextStyle(color: colors.gold, fontSize: 20, fontWeight: FontWeight.w700)),
                   ],
                 ),
               ),
@@ -248,17 +243,22 @@ class _RingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width * 0.42;
-    final base = Paint()
-      ..color = color.withValues(alpha: 0.25)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 4;
+    final radius = size.width * 0.40;
+    const dots = 46;
+    final dotPaint = Paint()..color = color.withValues(alpha: 0.38);
+    for (var i = 0; i < dots; i++) {
+      final angle = -math.pi / 2 + (i / dots) * math.pi * 2;
+      canvas.drawCircle(
+        Offset(center.dx + radius * math.cos(angle), center.dy + radius * math.sin(angle)),
+        1.25,
+        dotPaint,
+      );
+    }
     final arc = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 4
+      ..strokeWidth = 3.4
       ..strokeCap = StrokeCap.round;
-    canvas.drawCircle(center, radius, base);
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
       -math.pi / 2,

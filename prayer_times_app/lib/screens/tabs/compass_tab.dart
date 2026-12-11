@@ -88,25 +88,27 @@ class _CompassTabState extends State<CompassTab> {
               Text(
                 aligned ? 'أنت باتجاه القبلة' : '${qibla.toStringAsFixed(1)}° من الشمال',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: colors.text, fontSize: 24, fontWeight: FontWeight.w800),
+                style: TextStyle(
+                  color: aligned ? colors.gold : colors.text,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
-                aligned ? 'تقبّل الله صلاتك' : 'أدر الهاتف ${clockwise ? 'يميناً' : 'يساراً'} ${turn.round()}° حتى تلتقي الكعبة بالمؤشر',
+                aligned ? 'تقبل الله صلاتك' : 'أدر الهاتف ${clockwise ? 'يميناً' : 'يساراً'} ${turn.round()}° حتى تلتقي الكعبة بالمؤشر',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: aligned ? colors.gold : colors.muted, fontSize: 16, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  color: aligned ? colors.text : colors.muted,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(child: Divider(color: colors.gold.withValues(alpha: 0.85), thickness: 1)),
-                  const Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: MiniStar(size: 11)),
-                  Expanded(child: Divider(color: colors.gold.withValues(alpha: 0.85), thickness: 1)),
-                ],
-              ),
+              const GoldDivider(starSize: 11),
               const SizedBox(height: 14),
               Text(
-                '${bearingName(qibla)} · ${place.name}',
+                '${bearingName(qibla)} - ${place.name}',
                 style: TextStyle(color: colors.text, fontWeight: FontWeight.w600, fontSize: 15),
               ),
               const SizedBox(height: 8),
@@ -153,35 +155,43 @@ class _CompassPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final radius = size.width * 0.40;
-    final center = Offset(size.width / 2, radius + 20);
+    final radius = size.shortestSide * 0.40;
+    final center = Offset(size.width / 2, size.height / 2);
+    final dial = Rect.fromCircle(center: center, radius: radius);
 
-    final pointer = Path()
-      ..moveTo(center.dx, center.dy - radius)
-      ..lineTo(center.dx - 10, center.dy - radius - 15)
-      ..lineTo(center.dx + 10, center.dy - radius - 15)
-      ..close();
-    canvas.drawPath(pointer, Paint()..color = gold);
-
-    canvas.drawCircle(center, radius, Paint()..color = _face);
+    canvas.drawCircle(
+      center,
+      radius + 2,
+      Paint()
+        ..color = const Color(0x55000000)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
+    );
     canvas.drawCircle(
       center,
       radius,
       Paint()
-        ..color = gold
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.2,
+        ..shader = const RadialGradient(
+          colors: [Color(0xFF1A4636), Color(0xFF0B1E18), Color(0xFF07140F)],
+          stops: [0.0, 0.72, 1],
+        ).createShader(dial),
     );
+
+    _ring(canvas, center, radius, gold, 2.4);
+    _ring(canvas, center, radius - 8, gold.withValues(alpha: 0.55), 1);
+    _ring(canvas, center, radius * 0.58, gold.withValues(alpha: 0.28), 1);
 
     for (var i = 0; i < 72; i++) {
       final bearing = i * 5.0;
-      final major = i % 9 == 0;
+      final cardinal = i % 18 == 0;
+      final major = i % 6 == 0;
+      final length = cardinal ? 16.0 : (major ? 10.0 : 5.5);
       canvas.drawLine(
-        _at(center, bearing, radius - (major ? 14 : 8)),
-        _at(center, bearing, radius - 3.5),
+        _at(center, bearing, radius - 11),
+        _at(center, bearing, radius - 11 - length),
         Paint()
-          ..color = major ? gold : gold.withValues(alpha: 0.55)
-          ..strokeWidth = major ? 1.7 : 1,
+          ..color = cardinal ? gold : gold.withValues(alpha: major ? 0.75 : 0.38)
+          ..strokeWidth = cardinal ? 2.2 : (major ? 1.4 : 1)
+          ..strokeCap = StrokeCap.round,
       );
     }
 
@@ -189,75 +199,113 @@ class _CompassPainter extends CustomPainter {
     canvas.translate(center.dx, center.dy);
     canvas.rotate((qibla - heading) * math.pi / 180);
     canvas.drawPath(
-      khatam(Offset.zero, radius * 0.46),
+      khatam(Offset.zero, radius * 0.34),
       Paint()
-        ..color = gold.withValues(alpha: 0.9)
+        ..color = gold.withValues(alpha: 0.22)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.1
-        ..strokeJoin = StrokeJoin.miter,
+        ..strokeWidth = 1
+        ..strokeJoin = StrokeJoin.round,
     );
     canvas.restore();
 
-    _label(canvas, 'ش', _at(center, 0, radius * 0.76), gold);
-    _label(canvas, 'ق', _at(center, 90, radius * 0.76), text);
-    _label(canvas, 'ج', _at(center, 180, radius * 0.78), text);
-    _label(canvas, 'غ', _at(center, 270, radius * 0.76), text);
+    _label(canvas, 'ش', _at(center, 0, radius * 0.74), gold, 18);
+    _label(canvas, 'ق', _at(center, 90, radius * 0.74), text, 16);
+    _label(canvas, 'ج', _at(center, 180, radius * 0.74), text, 16);
+    _label(canvas, 'غ', _at(center, 270, radius * 0.74), text, 16);
 
-    final kaabaW = radius * 0.17;
-    final kaabaH = radius * 0.19;
-    final kaabaCenter = _at(center, qibla, radius * 0.60);
-    final needleEnd = _at(center, qibla, radius * 0.60 - kaabaH / 2);
-    final tailEnd = _at(center, qibla + 180, radius * 0.17);
-    canvas.drawLine(
-      center,
-      tailEnd,
-      Paint()
-        ..color = const Color(0xFFC5D4CC)
-        ..strokeWidth = 2.2
-        ..strokeCap = StrokeCap.round,
-    );
-    canvas.drawLine(
-      center,
-      needleEnd,
-      Paint()
-        ..color = gold
-        ..strokeWidth = 2.4
-        ..strokeCap = StrokeCap.round,
-    );
-    canvas.drawCircle(center, radius * 0.04, Paint()..color = _face);
+    final angle = (qibla - heading) * math.pi / 180;
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.rotate(angle);
+    final needle = Path()
+      ..moveTo(0, -radius * 0.50)
+      ..lineTo(8.5, 10)
+      ..quadraticBezierTo(0, 4, -8.5, 10)
+      ..close();
+    canvas.drawPath(needle, Paint()..color = gold);
+    final tail = Path()
+      ..moveTo(0, radius * 0.20)
+      ..lineTo(6, -2)
+      ..quadraticBezierTo(0, 3, -6, -2)
+      ..close();
+    canvas.drawPath(tail, Paint()..color = const Color(0xFFD5E0DA));
+    canvas.restore();
+
+    canvas.drawCircle(center, 8, Paint()..color = gold);
+    canvas.drawCircle(center, 3.5, Paint()..color = _face);
     canvas.drawCircle(
       center,
-      radius * 0.04,
+      8,
       Paint()
-        ..color = gold
+        ..color = const Color(0xFF0A1814)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6,
+        ..strokeWidth = 1,
     );
 
-    canvas.save();
-    canvas.translate(kaabaCenter.dx, kaabaCenter.dy);
-    final kaabaRect = Rect.fromCenter(center: Offset.zero, width: kaabaW, height: kaabaH);
-    final kaaba = RRect.fromRectAndRadius(kaabaRect, const Radius.circular(2.5));
-    canvas.drawRRect(kaaba, Paint()..color = const Color(0xFF101010));
-    canvas.drawRRect(
-      kaaba,
-      Paint()
-        ..color = gold
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4,
-    );
-    canvas.drawRect(
-      Rect.fromLTWH(kaabaRect.left + kaabaW * 0.12, kaabaRect.top + kaabaH * 0.28, kaabaW * 0.76, kaabaH * 0.11),
-      Paint()..color = gold,
-    );
-    canvas.restore();
+    _kaaba(canvas, _at(center, qibla, radius * 0.50), radius * 0.16);
+
+    final notch = Path()
+      ..moveTo(center.dx, center.dy - radius - 2)
+      ..lineTo(center.dx - 9, center.dy - radius - 16)
+      ..lineTo(center.dx + 9, center.dy - radius - 16)
+      ..close();
+    canvas.drawPath(notch, Paint()..color = gold);
   }
 
-  void _label(Canvas canvas, String value, Offset offset, Color color) {
+  void _ring(Canvas canvas, Offset center, double radius, Color color, double width) {
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = width,
+    );
+  }
+
+  void _kaaba(Canvas canvas, Offset origin, double width) {
+    final height = width * 1.12;
+    final rect = Rect.fromCenter(center: origin, width: width, height: height);
+    final body = RRect.fromRectAndRadius(rect, const Radius.circular(3));
+    canvas.drawRRect(
+      body.shift(const Offset(0, 2)),
+      Paint()
+        ..color = const Color(0x66000000)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+    );
+    canvas.drawRRect(body, Paint()..color = const Color(0xFF141210));
+    canvas.drawRRect(
+      body,
+      Paint()
+        ..color = gold
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.3,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(rect.left + width * 0.08, rect.top + height * 0.22, width * 0.84, height * 0.13),
+        const Radius.circular(1.5),
+      ),
+      Paint()..color = gold,
+    );
+    final door = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: Offset(origin.dx, origin.dy + height * 0.16), width: width * 0.28, height: height * 0.28),
+      const Radius.circular(2),
+    );
+    canvas.drawRRect(
+      door,
+      Paint()
+        ..color = gold
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.1,
+    );
+  }
+
+  void _label(Canvas canvas, String value, Offset offset, Color color, double fontSize) {
     final painter = TextPainter(
       text: TextSpan(
         text: value,
-        style: TextStyle(color: color, fontSize: 16, fontFamily: 'Cairo', fontWeight: FontWeight.w700),
+        style: TextStyle(color: color, fontSize: fontSize, fontFamily: 'Cairo', fontWeight: FontWeight.w800),
       ),
       textDirection: TextDirection.rtl,
     )..layout();

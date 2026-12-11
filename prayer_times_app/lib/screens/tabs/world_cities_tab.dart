@@ -18,26 +18,26 @@ class WorldCitiesTab extends StatelessWidget {
       itemBuilder: (context, index) {
         final city = worldCities[index];
         return Material(
-          color: colors.card,
-          borderRadius: BorderRadius.circular(16),
+          color: Colors.transparent,
           child: InkWell(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(18),
             onTap: () => _openCity(context, city),
-            child: Container(
+            child: OrnamentFrame(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: colors.gold.withValues(alpha: 0.55)),
-              ),
               child: Row(
                 children: [
-                  const StarBadge(glyph: MoqoutaGlyph.globe, size: 40, filled: true, fill: Color(0xFF3FB58F), iconColor: Color(0xFFF6F3EA)),
+                  const StarBadge(
+                    glyph: MoqoutaGlyph.globe,
+                    size: 44,
+                    fill: kIconGreen,
+                    iconColor: kIconGreen,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(city.nameAr, style: TextStyle(color: colors.text, fontSize: 17, fontWeight: FontWeight.w700)),
+                        Text(city.nameAr, style: TextStyle(color: colors.text, fontSize: 17, fontWeight: FontWeight.w800)),
                         Text(city.countryAr, style: TextStyle(color: colors.muted, fontSize: 12)),
                       ],
                     ),

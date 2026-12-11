@@ -18,9 +18,12 @@ class SettingsScreen extends StatelessWidget {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          title: const Text('الإعدادات'),
+          backgroundColor: colors.background,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
           centerTitle: true,
+          title: const Text('الإعدادات'),
         ),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),

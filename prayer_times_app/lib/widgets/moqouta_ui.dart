@@ -1,6 +1,8 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:prayer_times_app/core/app_theme.dart';
 
 class PatternBackground extends StatelessWidget {
@@ -14,39 +16,108 @@ class PatternBackground extends StatelessWidget {
     return Stack(
       children: [
         Positioned.fill(child: ColoredBox(color: colors.background)),
-        const Positioned.fill(child: CustomPaint(painter: GeometryPatternPainter())),
+        const Positioned.fill(child: IslamicPattern(strength: 0.26, tileWidth: 220)),
         child,
       ],
     );
   }
 }
 
-class GeometryPatternPainter extends CustomPainter {
-  const GeometryPatternPainter({this.color = const Color(0x26D4AF37)});
+/// أخضر خط النجمة والأيقونة، وحافة بطاقات المواقيت.
+const Color kIconGreen = Color(0xFF2FBF7A);
+const Color kCardGreen = Color(0xFF3A9B74);
 
-  final Color color;
+/// لون خطوط الزخرفة. غيّر هذا السطر فقط.
+const Color kPatternColor = ui.Color.fromARGB(255, 145, 155, 58);
+
+class IslamicPattern extends StatefulWidget {
+  const IslamicPattern({super.key, this.strength = 0.34, this.tileWidth = 168});
+
+  final double strength;
+  final double tileWidth;
+
+  @override
+  State<IslamicPattern> createState() => _IslamicPatternState();
+}
+
+class _IslamicPatternState extends State<IslamicPattern> {
+  ui.Image? _image;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final data = await rootBundle.load('assets/images/geometric_pattern.jpg');
+    final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+    final frame = await codec.getNextFrame();
+    if (!mounted) {
+      frame.image.dispose();
+      return;
+    }
+    setState(() => _image = frame.image);
+  }
+
+  @override
+  void dispose() {
+    _image?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      painter: _image == null
+          ? null
+          : _PatternTilePainter(image: _image!, strength: widget.strength, tileWidth: widget.tileWidth),
+      child: const SizedBox.expand(),
+    );
+  }
+}
+
+class _PatternTilePainter extends CustomPainter {
+  _PatternTilePainter({required this.image, required this.strength, required this.tileWidth});
+
+  final ui.Image image;
+  final double strength;
+  final double tileWidth;
 
   @override
   void paint(Canvas canvas, Size size) {
+    const inset = 0.045;
+    final src = Rect.fromLTWH(
+      image.width * inset,
+      image.height * inset,
+      image.width * (1 - inset * 2),
+      image.height * (1 - inset * 2),
+    );
+    final tileHeight = tileWidth * src.height / src.width;
+    // عتبة منخفضة تُبقي قلب الخط فقط، فيصير النقش أخف وخطوطه أرفع.
+    final line = (strength * 255).clamp(0, 255).toDouble();
+    const core = 62.0;
+    final cut = line / (core * 3);
     final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.95
-      ..strokeJoin = StrokeJoin.round;
-    const cell = 74.0;
-    const starR = 10.5;
-    for (var y = 0.0; y <= size.height + cell; y += cell) {
-      for (var x = 0.0; x <= size.width + cell; x += cell) {
-        final center = Offset(x, y);
-        canvas.drawPath(khatam(center, starR), paint);
-        canvas.drawLine(Offset(x + starR, y), Offset(x + cell - starR, y), paint);
-        canvas.drawLine(Offset(x, y + starR), Offset(x, y + cell - starR), paint);
+      ..isAntiAlias = true
+      ..filterQuality = FilterQuality.medium
+      ..colorFilter = ColorFilter.matrix(<double>[
+        0, 0, 0, 0, kPatternColor.r * 255,
+        0, 0, 0, 0, kPatternColor.g * 255,
+        0, 0, 0, 0, kPatternColor.b * 255,
+        -cut, -cut, -cut, 0, line,
+      ]);
+    for (var y = 0.0; y < size.height + tileHeight; y += tileHeight) {
+      for (var x = 0.0; x < size.width + tileWidth; x += tileWidth) {
+        canvas.drawImageRect(image, src, Rect.fromLTWH(x, y, tileWidth, tileHeight), paint);
       }
     }
   }
 
   @override
-  bool shouldRepaint(covariant GeometryPatternPainter oldDelegate) => oldDelegate.color != color;
+  bool shouldRepaint(covariant _PatternTilePainter oldDelegate) {
+    return oldDelegate.image != image || oldDelegate.strength != strength || oldDelegate.tileWidth != tileWidth;
+  }
 }
 
 /// النجمة الثمانية الإسلامية (مربعان متداخلان) كما في التطبيق السابق.
@@ -71,30 +142,30 @@ Path khatam(Offset center, double radius) {
 
 enum MoqoutaGlyph { fajr, sunrise, dhuhr, asr, maghrib, isha, mosque, compass, bell, globe, speaker }
 
-IconData glyphIcon(MoqoutaGlyph glyph) {
+IconData glyphIcon(MoqoutaGlyph glyph, {bool outlined = true}) {
   switch (glyph) {
     case MoqoutaGlyph.fajr:
-      return Icons.wb_twilight;
+      return outlined ? Icons.wb_twilight_outlined : Icons.wb_twilight;
     case MoqoutaGlyph.sunrise:
-      return Icons.wb_sunny_outlined;
+      return outlined ? Icons.wb_sunny_outlined : Icons.wb_sunny;
     case MoqoutaGlyph.dhuhr:
-      return Icons.wb_sunny;
+      return outlined ? Icons.wb_sunny_outlined : Icons.wb_sunny;
     case MoqoutaGlyph.asr:
-      return Icons.cloud;
+      return outlined ? Icons.cloud_outlined : Icons.cloud;
     case MoqoutaGlyph.maghrib:
-      return Icons.water_drop;
+      return outlined ? Icons.water_drop_outlined : Icons.water_drop;
     case MoqoutaGlyph.isha:
-      return Icons.dark_mode;
+      return outlined ? Icons.dark_mode_outlined : Icons.dark_mode;
     case MoqoutaGlyph.mosque:
-      return Icons.mosque;
+      return outlined ? Icons.mosque_outlined : Icons.mosque;
     case MoqoutaGlyph.compass:
-      return Icons.explore;
+      return outlined ? Icons.explore_outlined : Icons.explore;
     case MoqoutaGlyph.bell:
-      return Icons.notifications_none;
+      return outlined ? Icons.notifications_outlined : Icons.notifications;
     case MoqoutaGlyph.globe:
-      return Icons.public;
+      return outlined ? Icons.public_outlined : Icons.public;
     case MoqoutaGlyph.speaker:
-      return Icons.volume_up;
+      return outlined ? Icons.volume_up_outlined : Icons.volume_up;
   }
 }
 
@@ -124,9 +195,17 @@ class StarBadge extends StatelessWidget {
       width: size,
       height: size,
       child: CustomPaint(
-        painter: StarPainter(color: fill ?? colors.gold, filled: filled),
+        painter: StarPainter(
+          color: fill ?? colors.gold,
+          filled: filled,
+          stroke: (size * 0.04).clamp(1.2, 2.0).toDouble(),
+        ),
         child: Center(
-          child: Icon(icon ?? (glyph == null ? Icons.circle : glyphIcon(glyph!)), size: size * 0.42, color: mark),
+          child: Icon(
+            icon ?? (glyph == null ? Icons.circle : glyphIcon(glyph!, outlined: !filled)),
+            size: size * 0.42,
+            color: mark,
+          ),
         ),
       ),
     );
@@ -168,7 +247,7 @@ class StarPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant StarPainter oldDelegate) {
-    return oldDelegate.color != color || oldDelegate.filled != filled;
+    return oldDelegate.color != color || oldDelegate.filled != filled || oldDelegate.stroke != stroke;
   }
 }
 
@@ -189,29 +268,114 @@ class OrnamentFrame extends StatelessWidget {
   const OrnamentFrame({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+    this.padding = const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     this.emphasized = false,
     this.color,
+    this.borderColor,
   });
 
   final Widget child;
   final EdgeInsets padding;
   final bool emphasized;
   final Color? color;
+  final Color? borderColor;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.mq;
-    return Container(
-      width: double.infinity,
-      padding: padding,
-      decoration: BoxDecoration(
-        color: color ?? colors.card,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: colors.gold, width: emphasized ? 1.6 : 1.1),
+    final fill = color ?? colors.card;
+    final edge = borderColor ?? kCardGreen;
+    return CustomPaint(
+      painter: _OrnamentPainter(fill: fill, gold: edge, emphasized: emphasized, drawStroke: false),
+      foregroundPainter: _OrnamentPainter(fill: fill, gold: edge, emphasized: emphasized, drawStroke: true),
+      child: SizedBox(
+        width: double.infinity,
+        child: Padding(
+          padding: padding + const EdgeInsets.all(_OrnamentPainter.inset),
+          child: child,
+        ),
       ),
-      child: child,
     );
+  }
+}
+
+class _OrnamentPainter extends CustomPainter {
+  const _OrnamentPainter({
+    required this.fill,
+    required this.gold,
+    required this.emphasized,
+    required this.drawStroke,
+  });
+
+  final Color fill;
+  final Color gold;
+  final bool emphasized;
+  final bool drawStroke;
+
+  static const double inset = 3;
+  static const double _radius = 18;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Rect.fromLTWH(inset, inset, size.width - inset * 2, size.height - inset * 2);
+    if (rect.width <= 0 || rect.height <= 0) return;
+    final frame = RRect.fromRectAndRadius(rect, const Radius.circular(_radius));
+    if (!drawStroke) {
+      canvas.drawRRect(frame, Paint()..color = fill);
+      return;
+    }
+
+    canvas.drawRRect(
+      frame,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = emphasized ? 1.6 : 1.05
+        ..strokeJoin = StrokeJoin.round
+        ..isAntiAlias = true
+        ..color = gold,
+    );
+
+    final bracket = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = emphasized ? 1.35 : 1.05
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..isAntiAlias = true
+      ..color = gold;
+    const arm = 8.0;
+    void corner(Offset elbow, double xDir, double yDir) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(elbow.dx + xDir * arm, elbow.dy)
+          ..lineTo(elbow.dx, elbow.dy)
+          ..lineTo(elbow.dx, elbow.dy + yDir * arm),
+        bracket,
+      );
+      const d = 1.55;
+      final c = Offset(elbow.dx - xDir * 2.15, elbow.dy - yDir * 2.15);
+      canvas.drawPath(
+        Path()
+          ..moveTo(c.dx, c.dy - d)
+          ..lineTo(c.dx + d, c.dy)
+          ..lineTo(c.dx, c.dy + d)
+          ..lineTo(c.dx - d, c.dy)
+          ..close(),
+        Paint()..color = gold,
+      );
+    }
+
+    corner(rect.topLeft, 1, 1);
+    corner(rect.topRight, -1, 1);
+    corner(rect.bottomLeft, 1, -1);
+    corner(rect.bottomRight, -1, -1);
+  }
+
+  @override
+  bool shouldRepaint(covariant _OrnamentPainter oldDelegate) {
+    return oldDelegate.fill != fill ||
+        oldDelegate.gold != gold ||
+        oldDelegate.emphasized != emphasized ||
+        oldDelegate.drawStroke != drawStroke;
   }
 }
 
@@ -257,6 +421,29 @@ class MiniStar extends StatelessWidget {
   }
 }
 
+/// خط ذهبي أفقي بنجمة في الوسط، كما تحت العناوين وداخل بطاقة القبلة.
+class GoldDivider extends StatelessWidget {
+  const GoldDivider({super.key, this.starSize = 10, this.gap = 10});
+
+  final double starSize;
+  final double gap;
+
+  @override
+  Widget build(BuildContext context) {
+    final gold = context.mq.gold.withValues(alpha: 0.9);
+    return Row(
+      children: [
+        Expanded(child: Container(height: 1, color: gold)),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: gap),
+          child: MiniStar(size: starSize),
+        ),
+        Expanded(child: Container(height: 1, color: gold)),
+      ],
+    );
+  }
+}
+
 class PrayerTimeTile extends StatelessWidget {
   const PrayerTimeTile({
     super.key,
@@ -276,16 +463,38 @@ class PrayerTimeTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.mq;
-    final starFill = emphasized ? colors.gold : colors.mint;
     final coming = badge == 'القادمة';
     final now = badge == 'الآن';
+    final timeColor = colors.text;
+    final Color badgeFill;
+    final Color badgeEdge;
+    final Color badgeText;
+    if (coming) {
+      badgeFill = colors.gold;
+      badgeEdge = colors.gold;
+      badgeText = const Color(0xFF14261C);
+    } else if (now) {
+      badgeFill = colors.mint.withValues(alpha: 0.16);
+      badgeEdge = colors.mint;
+      badgeText = colors.mint;
+    } else {
+      badgeFill = Colors.transparent;
+      badgeEdge = colors.gold;
+      badgeText = colors.gold;
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: OrnamentFrame(
         emphasized: emphasized,
+        borderColor: emphasized ? colors.gold : kCardGreen,
         child: Row(
           children: [
-            StarBadge(glyph: icon, size: 42, filled: true, fill: starFill, iconColor: const Color(0xFFF6F3EA)),
+            StarBadge(
+              glyph: icon,
+              size: 44,
+              fill: kIconGreen,
+              iconColor: kIconGreen,
+            ),
             const SizedBox(width: 10),
             Text(name, style: TextStyle(color: colors.text, fontSize: 18, fontWeight: FontWeight.w700)),
             if (badge != null) ...[
@@ -293,22 +502,18 @@ class PrayerTimeTile extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: coming ? colors.gold : Colors.transparent,
+                  color: badgeFill,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: now ? colors.mint : colors.gold),
+                  border: Border.all(color: badgeEdge),
                 ),
                 child: Text(
                   badge!,
-                  style: TextStyle(
-                    color: coming ? colors.background : (now ? colors.mint : colors.gold),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: TextStyle(color: badgeText, fontSize: 11, fontWeight: FontWeight.w700),
                 ),
               ),
             ],
             const Spacer(),
-            Text(time, style: TextStyle(color: colors.mint, fontSize: 18, fontWeight: FontWeight.w700)),
+            Text(time, style: TextStyle(color: timeColor, fontSize: 18, fontWeight: FontWeight.w700)),
           ],
         ),
       ),

@@ -26,28 +26,34 @@
         android:orientation="horizontal">
 
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+            <ImageView android:id="@+id/w_icon_0" android:layout_width="26dp" android:layout_height="26dp" android:contentDescription="@null" android:src="@drawable/ic_widget_fajr" />
             <TextView android:id="@+id/w_name_0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/moqouta_text" android:textSize="11sp" />
-            <TextView android:id="@+id/w_time_0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/moqouta_gold" android:textSize="11sp" />
+            <TextView android:id="@+id/w_time_0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/moqouta_text" android:textSize="11sp" />
         </LinearLayout>
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+            <ImageView android:id="@+id/w_icon_1" android:layout_width="26dp" android:layout_height="26dp" android:contentDescription="@null" android:src="@drawable/ic_widget_sunrise" />
             <TextView android:id="@+id/w_name_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/moqouta_text" android:textSize="11sp" />
-            <TextView android:id="@+id/w_time_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/moqouta_gold" android:textSize="11sp" />
+            <TextView android:id="@+id/w_time_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/moqouta_text" android:textSize="11sp" />
         </LinearLayout>
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+            <ImageView android:id="@+id/w_icon_2" android:layout_width="26dp" android:layout_height="26dp" android:contentDescription="@null" android:src="@drawable/ic_widget_dhuhr" />
             <TextView android:id="@+id/w_name_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/moqouta_text" android:textSize="11sp" />
-            <TextView android:id="@+id/w_time_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/moqouta_gold" android:textSize="11sp" />
+            <TextView android:id="@+id/w_time_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/moqouta_text" android:textSize="11sp" />
         </LinearLayout>
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+            <ImageView android:id="@+id/w_icon_3" android:layout_width="26dp" android:layout_height="26dp" android:contentDescription="@null" android:src="@drawable/ic_widget_asr" />
             <TextView android:id="@+id/w_name_3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/moqouta_text" android:textSize="11sp" />
-            <TextView android:id="@+id/w_time_3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/moqouta_gold" android:textSize="11sp" />
+            <TextView android:id="@+id/w_time_3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/moqouta_text" android:textSize="11sp" />
         </LinearLayout>
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+            <ImageView android:id="@+id/w_icon_4" android:layout_width="26dp" android:layout_height="26dp" android:contentDescription="@null" android:src="@drawable/ic_widget_maghrib" />
             <TextView android:id="@+id/w_name_4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/moqouta_text" android:textSize="11sp" />
-            <TextView android:id="@+id/w_time_4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/moqouta_gold" android:textSize="11sp" />
+            <TextView android:id="@+id/w_time_4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/moqouta_text" android:textSize="11sp" />
         </LinearLayout>
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+            <ImageView android:id="@+id/w_icon_5" android:layout_width="26dp" android:layout_height="26dp" android:contentDescription="@null" android:src="@drawable/ic_widget_isha" />
             <TextView android:id="@+id/w_name_5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/moqouta_text" android:textSize="11sp" />
-            <TextView android:id="@+id/w_time_5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/moqouta_gold" android:textSize="11sp" />
+            <TextView android:id="@+id/w_time_5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/moqouta_text" android:textSize="11sp" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

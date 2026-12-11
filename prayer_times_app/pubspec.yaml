@@ -73,6 +73,7 @@ flutter:
 
   assets:
     - assets/images/app_logo.jpg
+    - assets/images/geometric_pattern.jpg
     - assets/audio/takbeer.ogg
 
   fonts:

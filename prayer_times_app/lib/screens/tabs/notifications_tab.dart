@@ -26,7 +26,7 @@ class NotificationsTab extends StatelessWidget {
         GoldCard(
           child: Row(
             children: [
-              const StarBadge(glyph: MoqoutaGlyph.bell, size: 42),
+              const StarBadge(glyph: MoqoutaGlyph.bell, size: 44, fill: kIconGreen, iconColor: kIconGreen),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -52,7 +52,7 @@ class NotificationsTab extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const StarBadge(glyph: MoqoutaGlyph.speaker, size: 42),
+                  const StarBadge(glyph: MoqoutaGlyph.speaker, size: 44, fill: kIconGreen, iconColor: kIconGreen),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -98,11 +98,12 @@ class NotificationsTab extends StatelessWidget {
                 onTap: () => app.setRemindBefore(false),
               ),
               const SizedBox(height: 8),
-              Row(
-                children: [
-                  const Spacer(),
-                  Text(app.remindBefore ? 'دقائق قبل الأذان' : 'دقائق بعد الأذان', style: TextStyle(color: colors.muted)),
-                ],
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  app.remindBefore ? 'دقائق قبل الأذان' : 'دقائق بعد الأذان',
+                  style: TextStyle(color: colors.muted),
+                ),
               ),
               Row(
                 children: [
@@ -127,7 +128,7 @@ class NotificationsTab extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: colors.gold),
+                      border: Border.all(color: kCardGreen),
                     ),
                     child: Text('$minutes د', style: TextStyle(color: colors.gold, fontWeight: FontWeight.w700)),
                   ),

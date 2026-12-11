@@ -14,7 +14,10 @@ class AboutScreen extends StatelessWidget {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.transparent,
+          backgroundColor: colors.background,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
           centerTitle: true,
           title: const Text('حول التطبيق'),
         ),
@@ -26,7 +29,7 @@ class AboutScreen extends StatelessWidget {
               decoration: BoxDecoration(
                 color: colors.card,
                 borderRadius: const BorderRadius.vertical(top: Radius.elliptical(220, 80), bottom: Radius.circular(24)),
-                border: Border.all(color: colors.gold),
+                border: Border.all(color: kCardGreen),
               ),
               child: Column(
                 children: [
@@ -103,15 +106,15 @@ class AboutScreen extends StatelessWidget {
             Text(
               '﴿ إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا ﴾',
               textAlign: TextAlign.center,
-              style: TextStyle(color: colors.text, fontSize: 16, height: 1.8, fontWeight: FontWeight.w600),
+              style: TextStyle(color: colors.gold, fontSize: 16, height: 1.8, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 6),
             Text('سورة النساء - 103', textAlign: TextAlign.center, style: TextStyle(color: colors.gold, fontSize: 13)),
             const SizedBox(height: 16),
             Text(
-              برجاء الدعاء لي ولوالديّ وقل رب ارحمهما كما ربياني صغيرا',
+              'برجاء الدعاء لي ولوالديّ وقل رب ارحمهما كما ربياني صغيرا',
               textAlign: TextAlign.center,
-              style: TextStyle(color: colors.muted, fontSize: 13, height: 1.7),
+              style: TextStyle(color: colors.text, fontSize: 13, height: 1.7),
             ),
             const SizedBox(height: 10),
             Text(
@@ -177,20 +180,27 @@ class _ContactTile extends StatelessWidget {
         }
       },
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(
           children: [
-            Icon(Icons.chevron_left, color: colors.gold),
-            const Spacer(),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(title, style: TextStyle(color: colors.text, fontWeight: FontWeight.w700)),
-                Text(value, style: TextStyle(color: colors.muted, fontSize: 13)),
-              ],
+            Container(
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: colors.gold, shape: BoxShape.circle),
+              child: Icon(icon, color: const Color(0xFF10241C), size: 20),
             ),
-            const SizedBox(width: 8),
-            Icon(icon, color: colors.mint),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: TextStyle(color: colors.text, fontWeight: FontWeight.w700)),
+                  Text(value, style: TextStyle(color: colors.muted, fontSize: 13)),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_left, color: colors.gold),
           ],
         ),
       ),
